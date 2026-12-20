@@ -1,0 +1,112 @@
+/* 색, 글자, 간격, 모양의 기준값. 다른 css는 여기 값만 쓴다. */
+/* 화면에 쓰는 글자만 담은 글꼴(Pretendard, SIL OFL 1.1: fonts/OFL.txt). tools/build_font.py로 만든다. */
+@font-face {
+  font-family: "Alley Sans";
+  src: url("../fonts/alley-sans.woff?v=1219set3") format("woff");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  /* 바탕과 글자 */
+  --canvas: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --line: rgba(0, 0, 0, .08);
+  --line-2: rgba(0, 0, 0, .20);
+  --fill: #EFEFF2;
+
+  /* 불빛: 예약이 있거나 문을 여는 곳에만 쓴다. 단추, 차트, 돈에는 쓰지 않는다 */
+  --lamp: #F2A33A;
+  --lamp-tint: #FCF0DC;
+  --lamp-ink: #8A5510;
+
+  /* 밤 */
+  --night: #111317;
+  --night-2: #1B1E24;
+  --night-line: rgba(255, 255, 255, .10);
+  --on-night: #F3F2EE;
+  --on-night-2: #A7A9AE;
+
+  /* 차트: 사람은 회색, 결제는 먹색 */
+  --chart-people: #A1A1A6;
+  --chart-pay: #1D1D1F;
+
+  /* 화면이 쓰는 값. 부품은 이 아홉 가지만 쓴다. 20시 30분(결과)에는 아래에서 밤의 값으로 바뀐다 */
+  --surface: var(--paper);
+  --surface-2: var(--canvas);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --hair: var(--line);
+  --hair-2: var(--line-2);
+  --quiet: var(--fill);
+  --btn-bg: var(--ink);
+  --btn-fg: #FFFFFF;
+
+  /* 글자 */
+  --font: "Alley Sans", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --fs-12: .75rem;
+  --fs-14: .875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --fs-40: 2.5rem;
+  --w-body: 400;
+  --w-label: 500;
+  --w-head: 600;
+  --lh-head: 1.25;
+  --lh-body: 1.55;
+  --track-head: -.02em;
+
+  /* 간격 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* 모양: 둥글기는 두 가지뿐이다. 그림자는 지도 위에 뜬 것에만 하나 */
+  --r-card: 14px;
+  --r-ctl: 8px;
+  --r-full: 999px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .06);
+  --tap: 44px;
+
+  /* 움직임 */
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --t-fast: 120ms;
+  --t-mid: 200ms;
+  --t-slow: 260ms;
+  /* 지도의 빛과 화면의 바탕이 함께 바뀌는 시간 */
+  --ease-light: cubic-bezier(.45, 0, .2, 1);
+  --t-light: 1200ms;
+}
+
+/* 20시 30분의 결과와 QR 방은 밤의 화면이다. 보고서는 늘 밝다 */
+.app[data-phase="result"],
+.on-night {
+  --surface: var(--night-2);
+  --surface-2: var(--night);
+  --text: var(--on-night);
+  --text-2: var(--on-night-2);
+  --hair: var(--night-line);
+  --hair-2: rgba(255, 255, 255, .24);
+  --quiet: rgba(255, 255, 255, .08);
+  --btn-bg: var(--on-night);
+  --btn-fg: var(--night);
+}
+.on-light {
+  --surface: var(--paper);
+  --surface-2: var(--canvas);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --hair: var(--line);
+  --hair-2: var(--line-2);
+  --quiet: var(--fill);
+  --btn-bg: var(--ink);
+  --btn-fg: #FFFFFF;
+}

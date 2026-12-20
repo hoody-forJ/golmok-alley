@@ -1,0 +1,90 @@
+/* ad: 예시 광고 (FACTS_ADD A18). 돈을 낸 가게의 줄을 목록에서 조금 더 크게 보여 준다. 순서는 그대로다.
+   색은 tokens.css의 것만 쓴다. 칩은 칠하지 않고 잉크 글과 1px 선뿐이다 */
+.row.is-ad { gap: 4px; padding-top: var(--s-4); padding-bottom: var(--s-4); background: var(--surface-2); }
+/* 그림만 8px 크게. 글이 시작하는 자리는 다른 줄과 같다 (28 + 12 = 36 + 4) */
+.row.is-ad .row-icon:has(.fx),
+.row.is-ad .row-icon .fx { width: calc(var(--row-pic, 28px) + 8px); height: calc(var(--row-pic, 28px) + 8px); }
+.ad-offer { font-size: var(--fs-14); line-height: 1.45; color: var(--text); text-wrap: pretty; word-break: keep-all; }
+.ad-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--text-2);
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+  line-height: 1;
+  color: var(--text);
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.ad-note { font-size: var(--fs-12); line-height: 1.45; color: var(--text-2); text-wrap: pretty; word-break: keep-all; }
+.ad-offer[hidden], .ad-note[hidden] { display: none; }
+/* 지도 위의 같은 가게: 배지만 1.2배(판의 크기와 자리는 그대로), 판 오른쪽에 같은 칩. 칠하지 않고 잉크 글과 1px 선뿐이다 */
+.app[data-phase="pledge"] .pin-shop.is-ad .pin-glyph { transform: scale(1.2); }
+/* 접혀 땅 점 위에 뜬 작은 배지는 다른 가게와 같은 22px(크게 하면 이웃한 이름표에 닿는다. js/map.js가 22px로 잰다) */
+.app[data-phase="pledge"] .pin-shop.is-ad.is-dot .pin-glyph { transform: none; }
+.pin-ad { position: absolute; left: calc(100% + 4px); top: 50%; display: inline-flex; align-items: center; height: 18px; margin-top: -9px; padding: 0 6px; border: 1px solid var(--line); border-radius: var(--r-full); background: var(--paper); box-shadow: var(--shadow); color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0; white-space: nowrap; pointer-events: none; }
+.pin-ad[hidden] { display: none; }
+@media (min-width: 1700px) and (min-height: 880px) {
+  .pin-ad { left: calc(100% + 6px); height: 26px; margin-top: -13px; padding: 0 9px; font-size: 15px; }
+}
+.ad-owner { margin-top: var(--s-4); color: var(--text-2); word-break: keep-all; }
+
+/* 손님이 예약하는 동안만 혜택 있는 가게를 구분한다.
+   이름표는 지도 자체의 폭 측정에 포함하고 접힌 배지는 여백이 있을 때에만 보인다. */
+.row.is-ad {
+  background: color-mix(in srgb, var(--lamp-tint) 46%, var(--surface));
+  box-shadow: inset 3px 0 var(--lamp);
+}
+.row.is-ad .row-name { font-size: calc(var(--fs-16) + 1px); font-weight: 700; }
+.row.is-ad .row-icon {
+  border-radius: 50%; background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.row.is-ad .row-icon .fx { transform: scale(1.07); }
+.row.is-ad .ad-chip,
+.app[data-phase="pledge"] .pin-shop .pin-ad {
+  background: var(--ink); color: var(--paper); border-color: transparent;
+  font-weight: 650; white-space: nowrap;
+}
+.row.is-ad .ad-offer { line-height: 1.58; }
+.row.is-ad .ad-note { color: var(--ink-2); }
+.pin-shop:not(.is-open):not(.is-mine):not(.is-own) .pin-glyph .fx:not(.is-off) { color: var(--ink); }
+.app[data-phase="pledge"] .pin-shop:not(.is-dot):not(.is-pin) .pin-glyph .fx {
+  width: 97%; height: 97%; overflow: visible;
+}
+.app[data-phase="pledge"] .pin-shop.is-ad:not(.is-dot):not(.is-pin):not(.is-tiny):not(.is-dim) {
+  gap: .48em; padding-left: .28em; padding-right: .74em;
+  border-color: var(--lamp);
+  box-shadow: var(--shadow), 0 0 0 1.5px var(--paper);
+}
+.app[data-phase="pledge"] .pin-shop.is-ad:not(.is-dot):not(.is-pin) .pin-name { font-size: 1.09em; font-weight: 700; }
+.app[data-phase="pledge"] .pin-shop.is-ad .pin-glyph { transform: scale(1.13); transform-origin: center; }
+.app[data-phase="pledge"] .pin-shop.is-ad:not(.is-dot):not(.is-pin) .pin-glyph { transform: scale(1.23); }
+.app[data-phase="pledge"] .pin-shop.is-ad .pin-ad:not([hidden]) {
+  position: absolute; display: inline-flex; justify-content:center; align-items:center;
+  top: 0; left: 0; margin: 0; padding: 0 7px; font-size: 11px; height: 21px;
+  border-radius: var(--r-full); box-shadow: 0 0 0 1px var(--paper), var(--shadow);
+  letter-spacing: -.015em; pointer-events: none; white-space: nowrap;
+}
+.pin-shop.is-ad .pin-ad > .icon { display: none; }
+.app[data-phase="pledge"] .pin-shop.is-dot.is-bare.is-ad .pin-ad:not([hidden]) {
+  padding-left: 1px; height: 25px; gap: 4px;
+}
+.pin-shop.is-dot.is-bare.is-ad .pin-ad > .icon {
+  display: block; color: var(--ink); background: var(--paper); border-radius: var(--r-full);
+  width: 21px; height: 21px; flex: none;
+}
+@media (min-width: 1700px) and (min-height: 880px) {
+  .app[data-phase="pledge"] .pin-shop.is-ad .pin-ad:not([hidden]) {
+    height: 30px; padding: 0 10px; font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .row.is-ad .row-icon .fx-macaron { transition: transform 200ms var(--ease); }
+  .row.is-ad:is(:hover,:focus-within) .row-icon .fx-macaron { transform: rotate(-6deg) scale(1.15); }
+}

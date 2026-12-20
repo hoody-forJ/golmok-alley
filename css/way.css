@@ -1,0 +1,39 @@
+/* way: 가게까지 가는 길 (FACTS_ADD A19). 방향 화살표, 거리, 걷는 시간 */
+
+/* 목록의 거리 칸: 한 줄로 둔다. 좁으면 방향 말이 먼저 빠지고 거리는 남는다 */
+.row-dist.way-dist { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; min-width: 0; }
+.way-arrow { width: 14px; height: 14px; flex: none; fill: currentColor; color: var(--text); }
+.way-turn { transform-box: view-box; transform-origin: 8px 8px; transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
+.row-dist .way-arrow { margin-right: 2px; }
+.way-m { color: var(--text); font-variant-numeric: tabular-nums; }
+/* 칸마다 따로 놓인 글이라 앞뒤의 빈칸이 사라진다. 카드처럼 '30m · 걸어서'로 읽히게 빈칸을 남긴다 */
+.row-dist .way-word, .row-dist .way-walk { white-space: pre; }
+@media (max-width: 374.98px) {
+  .row-dist .way-word { display: none; }
+}
+@media (max-width: 339.98px) {
+  .row-dist .way-walk { display: none; }
+}
+
+/* 목록 위의 한 줄 (한 번만) */
+.way-lead { margin: 0 0 var(--s-1); font-size: var(--fs-12); color: var(--text-2); }
+
+/* 가게 카드의 한 줄 */
+.way-card { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; margin: var(--s-1) 0 0; padding: var(--s-1) 0; border-top: 1px solid var(--hair); }
+.way-card[hidden] { display: none; }
+.way-card > .way-arrow { width: 18px; height: 18px; }
+.way-card-words { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.way-card-text { font-size: var(--fs-14); color: var(--text); word-break: keep-all; }
+.way-card-note { font-size: var(--fs-12); color: var(--text-2); }
+.way-card-note[hidden] { display: none; }
+
+/* 나침반 단추: 둥근 44px */
+.way-compass { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--hair-2); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: transform 160ms ease-out; }
+.way-compass[hidden] { display: none; }
+.way-compass:active { transform: scale(.96); }
+.way-compass.is-on { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.way-compass .way-arrow { width: 18px; height: 18px; color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .way-turn, .way-compass { transition: none; }
+}

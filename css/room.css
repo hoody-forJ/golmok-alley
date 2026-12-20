@@ -1,0 +1,244 @@
+/* 여러 휴대폰이 한 골목에 들어오는 방: 큰 QR 판, '휴대폰 여러 대로' 화면, 방에 들어온 휴대폰의 기다림과 끊김,
+   가게 화면의 작은 QR, 인쇄용 안내지. QR 방은 늘 밤의 바탕이다 (tokens.css의 on-night 값).
+   새 이름의 토큰만 쓴다. */
+
+/* ---------- QR 방은 밤 ---------- */
+/* 큰 판이 열렸을 때와 '휴대폰 여러 대로' 화면에서는 패널 전체(아래 단추 줄까지)가 밤의 값을 쓴다 */
+.app[data-board] .panel,
+.app:has(.screen-together) .panel {
+  --surface: var(--night-2);
+  --surface-2: var(--night);
+  --text: var(--on-night);
+  --text-2: var(--on-night-2);
+  --hair: var(--night-line);
+  --hair-2: rgba(255, 255, 255, .24);
+  --quiet: rgba(255, 255, 255, .08);
+  --btn-bg: var(--on-night);
+  --btn-fg: var(--night);
+  background: var(--night);
+  color: var(--text);
+  box-shadow: none;
+  transition: background-color var(--t-light) var(--ease-light), color var(--t-light) var(--ease-light);
+}
+.app[data-board] .panel .bar,
+.app:has(.screen-together) .panel .bar { background: var(--night); border-top-color: var(--hair); }
+.app[data-board] .panel .status,
+.app:has(.screen-together) .panel .status { color: var(--text-2); }
+.app[data-board] .panel .status-dot,
+.app:has(.screen-together) .panel .status-dot { background: var(--quiet); box-shadow: none; }
+.app[data-board] .panel .status.is-on .status-dot,
+.app:has(.screen-together) .panel .status.is-on .status-dot { background: var(--lamp); }
+.app[data-board] .panel .status.is-on .status-text,
+.app:has(.screen-together) .panel .status.is-on .status-text { color: var(--lamp); }
+.app[data-board] .panel .btn-main,
+.app:has(.screen-together) .panel .btn-main { background: var(--btn-bg); color: var(--btn-fg); }
+.app[data-board] .panel .btn-soft,
+.app:has(.screen-together) .panel .btn-soft { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--hair-2); }
+.app[data-board] .panel .btn-plain,
+.app[data-board] .panel .btn-quiet,
+.app:has(.screen-together) .panel .btn-plain,
+.app:has(.screen-together) .panel .btn-quiet { background: transparent; color: var(--text-2); }
+.app[data-board] .panel .wait,
+.app:has(.screen-together) .panel .wait { background: var(--quiet); color: var(--text-2); }
+/* 시간표의 정거장: 속이 빈 고리 안은 이 판의 바탕색이라 선이 고리 안으로 비치지 않는다 */
+.app[data-board] .panel .stop:not(.is-past) .stop-dot,
+.app:has(.screen-together) .panel .stop:not(.is-past) .stop-dot { background: var(--night); }
+/* QR 방: 흐림이 QR 위에 걸리면 찍히지 않는다. 여기서는 흐리지 않고, 판 끝에서 잘린 QR이 아래에 더 있다는 것을 말한다 */
+.app:has(.screen-together) .panel-scroll[data-more] { -webkit-mask-image: none; mask-image: none; }
+/* 고리는 누를 수 있는 것에만. 새 화면에서 스크립트가 옮겨 준 제목 포커스(tabindex=-1)는 고리 없이 둔다 (무대 키로 넘겨도 제목에 상자가 생기지 않게) */
+.app[data-board] .panel :focus-visible:not([tabindex="-1"]),
+.app:has(.screen-together) .panel :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--on-night); outline-offset: 2px; }
+@media (hover: hover) {
+  .app[data-board] .panel .btn-main:hover,
+  .app:has(.screen-together) .panel .btn-main:hover { background: var(--paper); }
+  .app[data-board] .panel .btn-soft:hover,
+  .app:has(.screen-together) .panel .btn-soft:hover { background: var(--quiet); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app[data-board] .panel,
+  .app:has(.screen-together) .panel { transition: none; }
+}
+
+/* ---------- 두 숫자: 휴대폰 n대, 예약 n건 ---------- */
+/* 숫자가 위, 이름이 아래. 읽는 순서는 이름, 숫자 (dt, dd) */
+.room-stats { margin: 0; display: flex; justify-content: center; gap: var(--s-7); }
+.room-stat { display: flex; flex-direction: column-reverse; align-items: center; gap: var(--s-1); min-width: 0; }
+.room-num {
+  margin: 0;
+  font-size: var(--fs-40);
+  font-weight: var(--w-head);
+  letter-spacing: var(--track-head);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+.room-unit { margin-left: .06em; font-size: var(--fs-28); }
+.room-label { font-size: var(--fs-16); font-weight: var(--w-label); color: var(--text-2); white-space: nowrap; word-break: keep-all; }
+
+/* ---------- 큰 QR 판 ---------- */
+/* 한 줄의 안내, 종이 네모 위의 QR, 두 숫자. 꾸밈은 없다 */
+.board {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--s-5);
+  padding: var(--s-6) var(--s-6) var(--s-5);
+  background: var(--night);
+  color: var(--text);
+  word-break: keep-all;
+}
+.board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-4); }
+.board-words { min-width: 0; }
+.board-title { font-size: var(--fs-28); font-weight: var(--w-head); letter-spacing: var(--track-head); line-height: var(--lh-head); text-wrap: balance; }
+/* 판이 열리면 제목으로 포커스가 온다(읽어 주기 위해). 누를 수 있는 것이 아니라서 테두리는 그리지 않는다 */
+.app[data-board] .panel .board-title:focus { outline: none; }
+.board-body { margin-top: var(--s-2); font-size: var(--fs-16); color: var(--text-2); text-wrap: pretty; }
+.board-tools { flex: none; display: flex; gap: var(--s-2); margin-top: -10px; margin-right: -12px; }
+.board .board-close,
+.board .board-print { min-width: var(--tap); min-height: var(--tap); margin: 0; padding: 0 12px; justify-content: center; color: var(--text); font-size: var(--fs-16); }
+.board .board-print { display: none; color: var(--text-2); }
+.board-qr { container-type: size; min-height: 0; display: grid; place-items: center; }
+/* 종이 네모. QR 그림에 네 칸의 여백이 들어 있다 */
+.board-card {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  transition: opacity var(--t-mid) var(--ease);
+}
+.board-card svg { display: block; width: 100%; height: 100%; }
+/* 연결이 끊긴 동안: 찍어도 들어올 수 없으니 QR을 흐린다. 까닭은 위의 한 줄이 말한다 */
+.board.is-lost .board-card { opacity: .3; }
+.board > .room-stats { padding-top: var(--s-2); }
+
+@media (min-width: 900px) and (hover: hover) { .board .board-print { display: inline-flex; } }
+@media (min-width: 900px) and (max-height: 800px) {
+  .board { padding: var(--s-5) var(--s-5) var(--s-4); gap: var(--s-4); }
+}
+/* 휴대폰: 판이 화면을 다 덮는다 */
+@media (max-width: 899.98px) {
+  .board { padding: max(var(--s-4), env(safe-area-inset-top)) var(--s-4) var(--s-2); gap: var(--s-4); }
+  .board-title { font-size: var(--fs-20); }
+  .board .room-num { font-size: var(--fs-28); }
+  .board .room-unit { font-size: var(--fs-20); }
+  .board .room-label { font-size: var(--fs-14); }
+  .board-tools { margin-top: -12px; }
+}
+/* 강당 화면(1700 이상): 모든 것이 1.5배 */
+@media (min-width: 1700px) {
+  .board { padding: var(--s-7) var(--s-7) var(--s-6); gap: var(--s-6); }
+  .board-title { font-size: calc(var(--fs-28) * 1.5); }
+  .board-body { font-size: calc(var(--fs-16) * 1.5); }
+  .board .board-close, .board .board-print { min-height: calc(var(--tap) * 1.5); font-size: calc(var(--fs-16) * 1.5); }
+  .board .room-stats { gap: calc(var(--s-7) * 1.5); }
+  .board .room-num { font-size: calc(var(--fs-40) * 1.5); }
+  .board .room-unit { font-size: calc(var(--fs-28) * 1.5); }
+  .board .room-label { font-size: calc(var(--fs-16) * 1.5); }
+}
+
+/* ---------- '휴대폰 여러 대로' 화면 ---------- */
+.screen-together { color: var(--text); word-break: keep-all; }
+.screen-together .title { color: var(--text); }
+.screen-together .sub,
+.screen-together .fine { color: var(--text-2); }
+.screen-together .room-how { margin-top: var(--s-2); font-size: var(--fs-16); line-height: var(--lh-body); }
+.room-live { margin-top: var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+.room-qr {
+  width: min(100%, 280px);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  transition: opacity var(--t-mid) var(--ease);
+}
+.room-qr svg { display: block; width: 100%; height: 100%; }
+.screen-together.is-lost .room-qr { opacity: .3; }
+.room-side { display: grid; gap: var(--s-5); justify-items: start; }
+.room-side .room-stats { justify-content: flex-start; gap: var(--s-6); }
+.room-side .room-stat { align-items: flex-start; }
+.room-side .room-num { font-size: var(--fs-28); }
+.room-side .room-unit { font-size: var(--fs-20); }
+.room-side .room-label { font-size: var(--fs-14); }
+.room-big { min-height: 48px; padding: 0 var(--s-4); font-size: var(--fs-16); font-weight: var(--w-label); border-radius: var(--r-card); }
+.room-fine { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--hair); }
+/* 넓은 패널: QR 옆에 숫자와 단추 */
+@media (min-width: 900px) {
+  .room-live { grid-template-columns: 240px minmax(0, 1fr); align-items: end; }
+  .room-qr { width: 240px; }
+}
+
+/* ---------- 예약할 가게 하나 (방에 들어온 휴대폰, 혼자 하는 화면) ---------- */
+/* 상자 없이 한 줄의 실선으로 나눈다. 줄의 부품(row-*)은 목록과 같은 것을 쓴다 */
+.ask-shop { margin-top: var(--s-5); padding: var(--s-4) 0 0; display: grid; gap: var(--s-2); border-top: 1px solid var(--hair); border-radius: 0; background: none; }
+.ask-shop .row-name { font-size: var(--fs-20); }
+
+/* ---------- 방에 들어온 휴대폰: 기다림, 끊김, 닫힘 ---------- */
+.room-status { margin-top: var(--s-3); display: grid; justify-items: start; gap: var(--s-2); }
+.room-line { font-size: var(--fs-16); line-height: var(--lh-body); color: var(--text); text-wrap: pretty; }
+.room-note { color: var(--text-2); }
+.wait-card { margin-top: var(--s-2); display: grid; justify-items: start; gap: var(--s-2); word-break: keep-all; }
+.wait-card .title { font-size: var(--fs-20); color: var(--text); }
+.wait-text { font-size: var(--fs-16); line-height: var(--lh-body); color: var(--text-2); text-wrap: pretty; }
+.wait-card .btn { margin-top: var(--s-4); min-height: 48px; }
+
+/* ---------- 가게 화면의 작은 QR ---------- */
+.qr-row { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-3); }
+.qr-img { flex: none; width: 112px; overflow: hidden; border: 1px solid var(--hair); border-radius: var(--r-ctl); background: var(--paper); }
+.qr-img svg { display: block; width: 100%; height: auto; }
+.qr-text { display: grid; gap: var(--s-2); justify-items: start; }
+.qr-live { font-size: var(--fs-14); font-weight: var(--w-label); color: var(--text); }
+.qr-live:empty { display: none; }
+.qr > .fine { margin-top: var(--s-2); }
+.qr .qr-big { min-height: var(--tap); padding: 0 var(--s-4); font-size: var(--fs-14); }
+@media (min-width: 900px) {
+  .qr-img { width: 152px; }
+}
+
+/* ---------- 강제 색(고대비) ---------- */
+@media (forced-colors: active) {
+  .board-card, .room-qr, .qr-img { border: 1px solid CanvasText; }
+}
+
+/* ---------- 식당에 둘 안내지(A5). 큰 QR에서 인쇄할 때만 나온다 ---------- */
+.poster { display: none; }
+@media print {
+  .app[data-board] .poster {
+    position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+    padding: 11mm 12mm 8mm; background: #FFFFFF; color: var(--ink); text-align: center; word-break: keep-all; line-height: 1.4;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .poster-mark { display: flex; align-items: center; gap: 2mm; font-size: 12pt; font-weight: 650; letter-spacing: -.04em; }
+  .poster-sign { display: block; width: 7mm; height: 7mm; color: var(--ink); }
+  .poster-sign svg { display: block; width: 100%; height: 100%; }
+  .poster-sign .room-lamp { fill: var(--lamp); }
+  .poster-title { margin-top: 6mm; font-size: 24pt; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; white-space: pre-line; }
+  .poster-body { margin-top: 3mm; font-size: 11.5pt; }
+  .poster-qr { width: 84mm; height: 84mm; margin: 2mm 0 1mm; }
+  .poster-qr svg { display: block; width: 100%; height: 100%; }
+  .poster-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; text-align: left; font-size: 11.5pt; font-weight: 500; }
+  .poster-steps li { display: flex; align-items: baseline; gap: 2.5mm; padding: 1mm 0; counter-increment: s; }
+  .poster-steps li::before { content: counter(s); flex: none; width: 5mm; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .poster-free { margin-top: auto; font-size: 10pt; }
+  .poster-note { margin-top: 1mm; font-size: 9pt; color: var(--ink-2); }
+}
+
+/* 작은 판에서도 QR 전체와 두 숫자를 나란히 보여 준다. */
+.screen-together .room-live {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+}
+.screen-together .room-qr { width: min(100%, 240px); justify-self: center; }
+.screen-together .room-stats { gap: var(--s-3); }
+.screen-together .room-side { gap: var(--s-3); }
+@media (max-width: 899.98px) {
+  .app[data-phase="pledge"]:not([data-room]):has(.screen-together .room-live:not([hidden])) { --sheet-max: 68; }
+  .screen-together .room-live { margin-top: var(--s-3); gap: var(--s-3); }
+  .screen-together .room-qr { width: min(100%, 240px, calc(27 * var(--dvh))); }
+  .screen-together .room-how { font-size: var(--fs-14); }
+  .screen-together .room-num { font-size: var(--fs-20); }
+  .screen-together .room-unit { font-size: var(--fs-16); }
+  .screen-together .room-big { min-height: 44px; font-size: var(--fs-14); padding-inline: var(--s-3); }
+}

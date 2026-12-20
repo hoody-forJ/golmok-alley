@@ -1,0 +1,154 @@
+/* noshow: 노쇼 막는 규칙 창, 예약금, 안 온 것으로 해 보기 (FACTS_ADD A16) */
+
+/* 큰 단추 아래 한 줄 바로 밑의 조용한 글 단추. 보이는 높이는 32, 누르는 자리는 위아래로 넓혀 44 */
+.bar-row > .ns-bar-open {
+  flex: 0 0 auto;
+  position: relative;
+  min-height: 32px;
+  margin: calc(-1 * var(--s-2)) auto calc(-1 * var(--s-1));
+  padding: 0 var(--s-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair-2);
+  text-underline-offset: 3px;
+}
+.bar-row > .ns-bar-open::before { content: ''; position: absolute; inset: -6px 0; }
+@media (min-width: 600px) { .bar-row > .ns-bar-open { font-size: var(--fs-14); } }
+/* 휴대폰: 자리가 있으면(폭 360부터) 이 단추가 무료라는 한 줄의 오른쪽에 같은 줄로 선다. 판이 한 줄만큼 낮아져
+   첫 화면에 첫 가게의 단추가 다시 들어오고, 예약한 뒤 두 줄이 함께 빠져도 큰 단추가 움직이지 않는다.
+   자리가 모자라면(320) 예전처럼 다음 줄로 내려간다. 누르는 자리는 위로 큰 단추에 닿지 않고 아래로 넓힌다 */
+@media (max-width: 599.98px) {
+  .bar-row:has(> .ns-bar-open:not([hidden])) { justify-content: center; }
+  .bar-row:has(> .ns-bar-open:not([hidden])) > .bar-note { flex: 0 1 auto; }
+  .bar-row > .bar-note:not([hidden]) + .ns-bar-open {
+    min-height: 0;
+    margin: calc(-1 * var(--s-1)) 0 0;
+    padding: 0 var(--s-1);
+    line-height: 1.4;
+  }
+  .bar-row > .bar-note:not([hidden]) + .ns-bar-open::before { inset: calc(-1 * var(--s-1)) calc(-1 * var(--s-2)) calc(-1 * var(--s-3)); }
+}
+/* 넓은 화면: 이 단추는 무료라는 한 줄 아래에 따로 선다(높이 32, 위 당김 8, 아래 당김 4, 줄 사이 8). 예약한 뒤 둘이 함께 빠질 때
+   그 몫까지 비워 두어 '20시 30분 결과 보기'가 방금 누른 큰 단추와 같은 자리에 남는다 */
+@media (min-width: 600px) {
+  .app[data-phase="pledge"]:not([data-room]):has(.screen-guest .search:not([hidden])) .bar-row:has(> .bar-note[hidden]):has(> .btn-main:not([hidden])):not(:has(> .btn-side:not([hidden]))) {
+    padding-bottom: calc(var(--s-2) - var(--s-1) + var(--fs-14) * 1.4 + 32px - var(--s-1));
+  }
+}
+/* 아주 좁은 휴대폰(320): 이 단추는 다음 줄로 내려간다. 예약한 뒤 무료라는 한 줄과 함께 빠지는 두 줄의 자리를 비워 두어
+   '20시 30분 결과 보기'가 방금 누른 큰 단추와 같은 자리에 남는다 (css/search.css의 한 줄 몫을 두 줄로) */
+@media (max-width: 349.98px) {
+  .app[data-phase="pledge"]:not([data-room]):has(.screen-guest .search:not([hidden])) .bar-row:has(> .bar-note[hidden]):has(> .btn-main:not([hidden])):not(:has(> .btn-side:not([hidden]))) {
+    padding-bottom: calc(2 * (var(--s-2) - var(--s-1) + var(--fs-12) * 1.4));
+  }
+}
+
+/* 예약금을 건 가게: 큰 단추와 그 아래 한 줄이 길어진다. 버튼 줄이 화면 폭을 넘지 않고(320), 한 줄은 잘리지 않고 두 줄로 내려간다 */
+.bar > .bar-row { min-width: 0; }
+.bar-row > .bar-note.ns-won { white-space: normal; text-wrap: balance; }
+
+/* 결과 뒤: 지금 가요 옆의 한 줄과 알림 */
+.ns-try-box { flex: 1 1 100%; display: grid; justify-items: center; gap: var(--s-1); margin-top: calc(-1 * var(--s-1)); }
+.ns-try-box > .ns-try {
+  position: relative;
+  min-height: 32px;
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair-2);
+  text-underline-offset: 3px;
+}
+.ns-try-box > .ns-try::before { content: ''; position: absolute; inset: -6px 0; }
+.ns-said {
+  max-width: 34em;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-ctl);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  color: var(--text);
+  text-align: center;
+  text-wrap: pretty;
+  animation: ns-in var(--t-mid) var(--ease) both;
+}
+@media (min-width: 600px) { .ns-try-box > .ns-try { font-size: var(--fs-14); } }
+
+/* 가게 줄: 이름 뒤의 작은 예약금 표시 (선 1px, 램프색 없이) */
+.ns-tag {
+  flex: 0 0 auto;
+  margin-left: var(--s-2);
+  padding: 0 6px;
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+  line-height: 18px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.ns-tag[hidden] { display: none; }
+
+/* 사장님 16시 조건: 예약금 한 줄 */
+.ns-deposit { margin-top: var(--s-4); }
+.ns-deposit .seg .opt { padding: 0 6px; }
+.ns-help { margin-top: 2px; font-size: var(--fs-12); }
+.ns-owner-open { justify-self: start; font-size: var(--fs-14); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
+
+/* 규칙 창: 휴대폰은 아래에서 올라오는 판, 넓은 화면은 가운데 작은 창 */
+.sheet.ns-sheet {
+  width: 100%;
+  height: max-content;
+  max-height: min(88%, 720px);
+  margin: auto 0 0;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+}
+.sheet.ns-sheet[open] { animation: ns-up var(--t-mid) var(--ease) both; }
+.ns-sheet .sheet-body { display: grid; gap: var(--s-5); }
+.ns-group { display: grid; gap: var(--s-2); }
+.ns-group-title { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-16); font-weight: var(--w-head); line-height: var(--lh-head); }
+.ns-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+}
+.ns-lines { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
+.ns-line {
+  padding: var(--s-2) 0 var(--s-2) 30px;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--fs-14);
+  line-height: var(--lh-body);
+  color: var(--text);
+  text-wrap: pretty;
+}
+.ns-foot { font-size: var(--fs-12); }
+
+@media (min-width: 600px) {
+  .sheet.ns-sheet { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 64px); margin: auto; border-radius: var(--r-card); }
+  .sheet.ns-sheet[open] { animation-name: ns-in; }
+}
+
+@keyframes ns-up { from { transform: translateY(24px); opacity: 0; } }
+@keyframes ns-in { from { transform: translateY(6px); opacity: 0; } }
+
+@media (hover: hover) {
+  .ns-open:hover, .ns-try:hover { color: var(--text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.ns-sheet[open], .ns-said { animation: none; }
+  .ns-open:active, .ns-try:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .ns-tag, .ns-num, .ns-said { border-color: CanvasText; }
+}
+
+.ns-pilot:not([hidden]) { display:grid; gap:var(--s-2); min-width:0; padding-block:var(--s-3); border-block:1px solid var(--hair); }
+.ns-pilot, .ns-sheet .ns-group { font-size:var(--fs-14); line-height:1.5; word-break:keep-all; }
+.ns-pilot .opt { min-height:44px; }
+.ns-advice { white-space:normal; margin-top:var(--s-1); word-break:keep-all; }
+.ns-deposit .ns-pilot { grid-column:1/-1; }

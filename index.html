@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>골목점등 · 예약이 모인 밤에만 켜지는 골목</title>
+<meta name="description" content="가게가 조건을 정해요. 손님이 QR로 예약해요. 20시 30분에 확인해요. 조건이 맞은 가게가 5곳 이상이면 그 가게들만 23시 30분까지 열어요.">
+<meta name="application-name" content="골목점등">
+<meta name="apple-mobile-web-app-title" content="골목점등">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="골목점등">
+<meta property="og:title" content="골목점등 · 예약이 모인 밤에만 켜지는 골목">
+<meta property="og:description" content="가게가 조건을 정해요. 손님이 QR로 예약해요. 20시 30분에 확인해요. 조건이 맞은 가게가 5곳 이상이면 그 가게들만 23시 30분까지 열어요.">
+<meta property="og:url" content="https://hoody-forj.github.io/golmok-alley/">
+<meta property="og:image" content="https://hoody-forj.github.io/golmok-alley/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="성수의 밤 지도에서 예약이 모인 가상 가게 5곳만 켜진 그림">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+// 약한 인터넷에서 파일 하나를 못 받으면 저절로 다시 불러온다. 두 번까지 하고, 그래도 안 되면 그렇게 말한다
+(function () {
+  var KEY = 'night-alley-reload', failed = false;
+  window.addEventListener('error', function (e) {
+    var el = e.target;
+    if (failed || !el || !(el.tagName === 'SCRIPT' || (el.tagName === 'LINK' && el.rel === 'stylesheet'))) return;
+    failed = true;
+    var n = 2;
+    try { n = Number(sessionStorage.getItem(KEY)) || 0; sessionStorage.setItem(KEY, String(n + 1)); } catch (err) { n = 2; }
+    if (n < 2) { setTimeout(function () { location.reload(); }, 500 + n * 1500); return; }
+    try { sessionStorage.removeItem(KEY); } catch (err) { /* 그대로 둔다 */ }
+    document.addEventListener('DOMContentLoaded', function () {
+      var app = document.getElementById('app');
+      if (!app || app.querySelector('button')) return;
+      app.className = 'load-error';
+      app.innerHTML = '<main class="screen" role="alert"><h1 class="title">화면을 다 받지 못했어요</h1><p class="sub">인터넷 연결을 확인해 주세요.</p><button type="button" class="btn btn-main" onclick="location.reload()">다시 불러오기</button></main>';
+    });
+  }, true);
+  window.addEventListener('load', function () { if (!failed) { try { sessionStorage.removeItem(KEY); } catch (err) { /* 그대로 둔다 */ } } });
+})();
+</script>
+<script>
+// 글꼴을 미리 받는다. 내려받은 파일(file://)로 열면 브라우저가 미리 받기를 막고 콘솔에 오류를 남기므로 http와 https에서만 한다.
+// 그때도 글꼴은 css/tokens.css의 @font-face로 그대로 받아 쓴다
+(function () {
+  if (!/^https?:$/.test(location.protocol)) return;
+  var l = document.createElement('link');
+  l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff'; l.crossOrigin = 'anonymous';
+  l.href = "fonts/alley-sans.woff?v=1219set3";
+  document.head.appendChild(l);
+})();
+</script>
+<link rel="stylesheet" href="css/tokens.css?v=1219set3">
+<link rel="stylesheet" href="css/app.css?v=1219set3">
+<link rel="stylesheet" href="css/panel.css?v=1219set3">
+<link rel="stylesheet" href="css/map.css?v=1219set3">
+<link rel="stylesheet" href="css/report.css?v=1219set3">
+<link rel="stylesheet" href="css/room.css?v=1219set3">
+<link rel="stylesheet" href="css/search.css?v=1219set3">
+<link rel="stylesheet" href="css/noshow.css?v=1219set3">
+<link rel="stylesheet" href="css/fx.css?v=1219set3">
+<link rel="stylesheet" href="css/ad.css?v=1219set3">
+<link rel="stylesheet" href="css/way.css?v=1219set3">
+<script defer src="js/brand.js?v=1219set3"></script>
+<script defer src="js/copy.js?v=1219set3"></script>
+<script defer src="js/engine.js?v=1219set3"></script>
+<script defer src="js/suggest.js?v=1219set3"></script>
+<script defer src="js/place.js?v=1219set3"></script>
+<script defer src="js/alley.js?v=1219set3"></script>
+<script defer src="js/visit.js?v=1219set3"></script>
+<script defer src="js/decide.js?v=1219set3"></script>
+<script defer src="js/nights.js?v=1219set3"></script>
+<script defer src="js/sources.js?v=1219set3"></script>
+<script defer src="js/survey.js?v=1219set3"></script>
+<script defer src="js/towns.js?v=1219set3"></script>
+<script defer src="data/map/seongsu.js?v=1219set3"></script>
+<script defer src="vendor/three-r187.min.js?v=1219set3"></script>
+<script defer src="js/scene3d.js?v=1219set3"></script>
+<script defer src="js/city.js?v=1219set3"></script>
+<script defer src="js/map.js?v=1219set3"></script>
+<script defer src="js/mapview.js?v=1219set3"></script>
+<script defer src="js/charts.js?v=1219set3"></script>
+<script defer src="js/buyer.js?v=1219set3"></script>
+<script defer src="js/report.js?v=1219set3"></script>
+<script defer src="js/qr.js?v=1219set3"></script>
+<script defer src="js/room-config.js?v=1219set3"></script>
+<script defer src="js/room.js?v=1219set3"></script>
+<script defer src="js/ui.js?v=1219set3"></script>
+<script defer src="js/together.js?v=1219set3"></script>
+<script defer src="js/about.js?v=1219set3"></script>
+<script defer src="js/range.js?v=1219set3"></script>
+<script defer src="js/search.js?v=1219set3"></script>
+<script defer src="js/guest.js?v=1219set3"></script>
+<script defer src="js/effect.js?v=1219set3"></script>
+<script defer src="js/noshow.js?v=1219set3"></script>
+<script defer src="js/fx.js?v=1219set3"></script>
+<script defer src="js/ad.js?v=1219set3"></script>
+<script defer src="js/way.js?v=1219set3"></script>
+<script defer src="js/present.js?v=1219set3"></script>
+<script defer src="js/main.js?v=1219set3"></script>
+</head>
+<body>
+<noscript><p class="noscript">이 페이지는 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+<div id="app" class="app" data-phase="pledge">
+<header class="top" aria-hidden="true"><p class="brand"><svg class="mark" viewBox="9 9 30 30"><path class="mark-alley" d="M9 9h30v30h-6V15H9z"/><circle class="mark-lamp" cx="27" cy="21" r="3"/></svg></p></header>
+<section class="stage" aria-hidden="true"></section>
+<main class="panel"></main>
+<p class="boot" role="status"><strong>성수 골목 지도를 불러오고 있어요</strong><span>인터넷이 느리면 조금 더 걸려요.</span></p>
+</div>
+</body>
+</html>

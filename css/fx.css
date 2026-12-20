@@ -1,0 +1,479 @@
+/* fx: the moving shop pictures (FACTS_ADD A17). Only transform and opacity move. */
+
+/* ---------- the palette of the pictures ----------
+   The colours live inside the pictures only; the interface keeps its ink, paper and one lamp colour.
+   Warm and a little muted so that they sit on the beige day map, on white rows and on the dark night map;
+   fire may be vivid. At most three fills a picture plus ink. */
+.fx {
+  --fx-cream: oklch(0.96 0.025 85);
+  --fx-butter: oklch(0.88 0.1 88);
+  --fx-latte: oklch(0.72 0.075 62);
+  --fx-coffee: oklch(0.47 0.06 50);
+  --fx-clay: oklch(0.74 0.085 48);
+  --fx-pink: oklch(0.85 0.065 12);
+  --fx-berry: oklch(0.62 0.16 24);
+  --fx-mint: oklch(0.87 0.06 165);
+  --fx-sage: oklch(0.74 0.075 148);
+  --fx-celadon: oklch(0.82 0.05 178);
+  --fx-steel: oklch(0.8 0.018 240);
+  --fx-glass: oklch(0.94 0.02 220);
+  --fx-iron: oklch(0.42 0.015 55);
+  --fx-ash: oklch(0.3 0.012 55);
+  --fx-meat: oklch(0.64 0.11 28);
+  --fx-fire: oklch(0.73 0.18 52);
+  --fx-core: oklch(0.9 0.13 92);
+  overflow: visible;
+}
+.fx .fx-ink { stroke: currentColor; }
+.fx .fx-flat { stroke: none; }
+.fx .c-cream { fill: var(--fx-cream); }
+.fx .c-butter { fill: var(--fx-butter); }
+.fx .c-latte { fill: var(--fx-latte); }
+.fx .c-coffee { fill: var(--fx-coffee); }
+.fx .c-clay { fill: var(--fx-clay); }
+.fx .c-pink { fill: var(--fx-pink); }
+.fx .c-berry { fill: var(--fx-berry); }
+.fx .c-mint { fill: var(--fx-mint); }
+.fx .c-sage { fill: var(--fx-sage); }
+.fx .c-celadon { fill: var(--fx-celadon); }
+.fx .c-steel { fill: var(--fx-steel); }
+.fx .c-glass { fill: var(--fx-glass); }
+.fx .c-iron { fill: var(--fx-iron); }
+.fx .c-ash { fill: var(--fx-ash); }
+.fx .c-meat { fill: var(--fx-meat); }
+.fx .c-fire { fill: var(--fx-fire); stroke: none; }
+.fx .c-core { fill: var(--fx-core); stroke: none; }
+.fx .fx-drop { stroke: none; }
+.fx .fx-steam { stroke: var(--fx-steam, var(--text-2)); stroke-width: 1.75; fill: none; }
+.fx .fx-glow { fill: var(--fx-fire); stroke: none; opacity: 0; }
+.fx .fx-lamp { fill: var(--fx-butter); }
+.fx .fx-spk { stroke: var(--fx-fire); stroke-width: 1.75; fill: none; }
+
+.fx .fx-flame,
+.fx .fx-steam,
+.fx .fx-spark,
+.fx .fx-coal,
+.fx .fx-glow,
+.fx .fx-drop,
+.fx .fx-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.fx .fx-spark, .fx .fx-glow { transform-origin: 50% 50%; }
+/* the sprig sways from where it leaves the vase */
+.fx .fx-sway { transform-box: view-box; transform-origin: 24px 16px; }
+
+/* off: calm. The colours are there, nothing moves, no fire, no steam */
+.fx.is-off { color: var(--text-2); }
+.fx.is-off .fx-lit,
+.fx.is-warm .fx-lit:not(.fx-keep) { opacity: 0; }
+
+/* warm: a little life, one slow motion. Reservations are gathering */
+.fx.is-warm { color: var(--text); }
+.fx.is-warm .fx-flame.fx-keep { opacity: .9; animation: fx-flame-low var(--fx-d, 1.3s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-warm .fx-coal.fx-keep { animation: fx-pulse 2.4s ease-in-out infinite; }
+.fx.is-warm .fx-steam.fx-keep { animation: fx-steam 2.4s ease-in-out infinite; }
+.fx.is-warm .fx-spark.fx-keep { animation: fx-spark 2.4s ease-in-out infinite; }
+.fx.is-warm .fx-drop.fx-keep { animation: fx-drop 2.4s ease-in infinite; }
+.fx.is-warm .fx-sway.fx-keep { animation: fx-sway 2.4s ease-in-out infinite; }
+.fx.is-warm .fx-bob.fx-keep { animation: fx-bob 2.4s ease-in-out infinite; }
+.fx.is-warm .fx-lamp.fx-keep { animation: fx-glow-warm 2.4s ease-in-out infinite; }
+
+/* on: full life, each part on its own period and phase */
+.fx.is-on { color: var(--text); }
+.fx.is-on .fx-flame { animation: fx-flame var(--fx-d, 1.3s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-coal { animation: fx-pulse var(--fx-d, 1.9s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-steam { animation: fx-steam var(--fx-d, 2s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-spark { animation: fx-spark var(--fx-d, 1.8s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-drop { animation: fx-drop var(--fx-d, 1.8s) ease-in var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-sway { animation: fx-sway var(--fx-d, 2.4s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-bob { animation: fx-bob var(--fx-d, 2s) ease-in-out var(--fx-p, 0s) infinite; }
+.fx.is-on .fx-glow { animation: fx-glow var(--fx-d, 2.2s) ease-in-out var(--fx-p, 0s) infinite; }
+
+/* the moment of the result: the picture catches fire and throws a few sparks, once */
+.fx.is-igniting { animation: fx-ignite 520ms var(--ease) var(--fx-in, 0ms) both; transform-box: fill-box; transform-origin: 50% 70%; }
+.fx-burst { pointer-events: none; }
+.fx-burst .fx-spk { stroke: var(--fx-fire, currentColor); stroke-width: 1.75; stroke-linecap: round; fill: none; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: fx-burst 620ms cubic-bezier(.2, .7, .3, 1) var(--fx-in, 0ms) both; }
+
+@keyframes fx-flame {
+  0%, 100% { transform: scaleY(1) skewX(0deg); opacity: .95; }
+  30% { transform: scaleY(1.14) skewX(-5deg); opacity: 1; }
+  55% { transform: scaleY(.88) skewX(3deg); opacity: .85; }
+  80% { transform: scaleY(1.06) skewX(-2deg); opacity: 1; }
+}
+@keyframes fx-flame-low {
+  0%, 100% { transform: scale(.55, .5) skewX(0deg); opacity: .8; }
+  30% { transform: scale(.55, .62) skewX(-5deg); opacity: .95; }
+  55% { transform: scale(.55, .44) skewX(3deg); opacity: .7; }
+  80% { transform: scale(.55, .56) skewX(-2deg); opacity: .9; }
+}
+@keyframes fx-steam {
+  0% { transform: translateY(3px); opacity: 0; }
+  35% { opacity: .9; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+@keyframes fx-spark {
+  0%, 100% { transform: scale(.35) rotate(0deg); opacity: .25; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+@keyframes fx-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+@keyframes fx-glow {
+  0%, 100% { opacity: .16; transform: scale(.94); }
+  50% { opacity: .3; transform: scale(1.04); }
+}
+@keyframes fx-glow-warm {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .35; }
+}
+@keyframes fx-drop {
+  0% { transform: translateY(-1px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { transform: translateY(4px); opacity: 1; }
+  100% { transform: translateY(5px); opacity: 0; }
+}
+@keyframes fx-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes fx-bob {
+  0%, 62%, 100% { transform: translateY(0); }
+  76% { transform: translateY(-1.6px); }
+  88% { transform: translateY(.3px); }
+}
+@keyframes fx-ignite {
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes fx-burst {
+  0% { opacity: 0; transform: translateY(2px) scaleY(.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-4px) scaleY(1); }
+}
+@keyframes fx-pop {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+}
+
+/* ---------- where it shows ---------- */
+/* (a) list rows: the picture is readable at 28 px */
+.row-icon:has(.fx) { width: var(--row-pic, 28px); height: var(--row-pic, 28px); }
+.row-icon .fx { width: var(--row-pic, 28px); height: var(--row-pic, 28px); }
+/* wide screens have room: the pictures are a little larger there */
+@media (min-width: 600px) { .rows { --row-pic: 36px; } }
+
+/* (b) the shop card: larger, with finer lines */
+.fx-card { flex: none; display: grid; place-items: center; width: 72px; height: 72px; margin-right: var(--s-1); }
+.card-head > .fx-card + .card-name { flex: 1; }
+.fx-card .fx { width: 72px; height: 72px; }
+.fx-card .fx .fx-ink { stroke-width: 1.5; }
+
+/* (d) result lists: a small picture before each name */
+.open-list > li:has(> .fx-mark),
+.off-list > li:has(> .fx-mark) { display: flex; align-items: center; gap: var(--s-2); }
+.open-list > li:has(> .fx-mark) .bulb { display: none; }
+.fx-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; }
+.fx-mark .fx { width: 28px; height: 28px; }
+
+/* small sizes: fine parts give way so that the picture still reads at 20 and 28 px */
+.pin-glyph .fx .fx-detail,
+.fx-mark .fx .fx-detail,
+.fx-small .fx-detail { display: none; }
+@media (max-width: 599px) { .row-icon .fx .fx-detail { display: none; } }
+/* the heavier line of a small picture */
+.pin-glyph .fx .fx-ink, .fx-small .fx-ink { stroke-width: 2.4; }
+
+/* map pins: same size and place as before; an open shop's picture burns */
+.pin-shop.is-open .fx { color: var(--ink); --fx-steam: var(--ink); }
+.pin-shop.is-open .fx .fx-lit { opacity: 1; }
+.pin-shop.is-open .fx .fx-glow { opacity: 0; }
+.pin-shop.is-open .fx .fx-flame { animation: fx-flame var(--fx-d, 1.3s) ease-in-out var(--fx-p, 0s) infinite; }
+.pin-shop.is-open .fx .fx-coal { animation: fx-pulse var(--fx-d, 1.9s) ease-in-out var(--fx-p, 0s) infinite; }
+.pin-shop.is-open .fx .fx-spark { animation: fx-spark var(--fx-d, 1.8s) ease-in-out var(--fx-p, 0s) infinite; }
+.pin-shop.is-open .fx .fx-steam { animation: fx-steam var(--fx-d, 2s) ease-in-out var(--fx-p, 0s) infinite; }
+.pin-shop.is-open .fx .fx-drop { animation: fx-drop var(--fx-d, 1.8s) ease-in var(--fx-p, 0s) infinite; }
+.pin-shop.is-open .fx .fx-sway { animation: fx-sway var(--fx-d, 2.4s) ease-in-out var(--fx-p, 0s) infinite; }
+.pin-shop.is-open .fx .fx-bob { animation: fx-bob var(--fx-d, 2s) ease-in-out var(--fx-p, 0s) infinite; }
+
+/* (c) the ember at the tip of a row's meter */
+.meter .sq { position: relative; }
+.fx-ember {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 12px;
+  height: 16px;
+  margin-left: -6px;
+  pointer-events: none;
+  transform-origin: 50% 85%;
+  transform: translateY(2px) scale(calc(.45 + .4 * var(--fx-share, 0)));
+  transition: transform var(--t-mid) var(--ease);
+}
+.fx-ember svg { display: block; width: 12px; height: 16px; overflow: visible; }
+.fx-ember .fx-ember-dot { fill: var(--lamp); stroke: none; animation: fx-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.fx-ember .fx-ember-flame { fill: var(--lamp); stroke: var(--surface); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.4); transition: opacity var(--t-mid) var(--ease), transform var(--t-slow) var(--ease); }
+/* one short of the number: a small lively flame */
+.fx-ember.is-hot { transform: translateY(2px) scale(.8); }
+.fx-ember.is-hot .fx-ember-dot { opacity: 0; animation: none; }
+.fx-ember.is-hot .fx-ember-flame { opacity: 1; transform: scaleY(.72); animation: fx-flame-hot 1.1s ease-in-out infinite; }
+/* at the number: the full flame */
+.fx-ember.is-full { transform: translateY(1px) scale(1); }
+.fx-ember.is-full .fx-ember-dot { opacity: 0; animation: none; }
+.fx-ember.is-full .fx-ember-flame { opacity: 1; transform: scaleY(1); animation: fx-flame 1.5s ease-in-out infinite; }
+.fx-ember .fx-burst .fx-spk { stroke: var(--lamp); stroke-width: 1.5; }
+@keyframes fx-flame-hot {
+  0%, 100% { transform: scaleY(.66) skewX(0deg); opacity: .9; }
+  35% { transform: scaleY(.8) skewX(-6deg); opacity: 1; }
+  70% { transform: scaleY(.6) skewX(4deg); opacity: .85; }
+}
+
+/* (e) a count next to a picture pops once when it changes */
+.row-count.fx-pop { display: inline-block; animation: fx-pop 180ms var(--ease); }
+
+/* ---------- less movement: nothing moves; the on state is just lit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx *, .fx, .fx-ember, .fx-ember *, .row-count.fx-pop { animation: none !important; transition: none !important; }
+  .fx-burst { display: none; }
+  .fx.is-on .fx-glow { opacity: .24; }
+  .fx.is-warm .fx-coal.fx-keep, .fx.is-warm .fx-steam.fx-keep, .fx.is-warm .fx-spark.fx-keep, .fx.is-warm .fx-drop.fx-keep { opacity: .8; }
+  .fx.is-warm .fx-lamp.fx-keep { opacity: .25; }
+  .fx.is-warm .fx-flame.fx-keep { opacity: .85; transform: scale(.55); }
+  .fx-ember.is-hot .fx-ember-flame { transform: scaleY(.72); }
+}
+
+.fx {
+  --fx-honey: oklch(0.7653 0.1120 61.80);
+  --fx-cocoa: oklch(0.2769 0.0396 37.01);
+  --fx-rose: oklch(0.7828 0.1341 4.16);
+  --fx-raspberry: oklch(0.6049 0.1805 6.97);
+  --fx-fat: oklch(0.8847 0.0938 73.37);
+  --fx-steak: oklch(0.6254 0.1617 34.95);
+  --fx-crust: oklch(0.4902 0.1221 35.34);
+  --fx-sponge: oklch(0.8766 0.1190 80.57);
+  --fx-icing: oklch(0.9830 0.0195 87.51);
+  --fx-jam: oklch(0.6511 0.2028 21.62);
+  --fx-leaf: oklch(0.6660 0.1225 155.51);
+  --fx-char: oklch(0.3877 0.1128 29.60);
+  --fx-flare: oklch(0.6746 0.2167 36.30);
+  --fx-heart: oklch(0.8725 0.1651 90.09);
+  --fx-amber: oklch(0.7480 0.1762 55.57);
+  --fx-glow: oklch(0.8124 0.1704 76.39);
+  --fx-sun: oklch(0.7538 0.1616 68.89);
+  --fx-steamlatte: oklch(0.5187 0.1123 45.85);
+  --fx-steammoka: oklch(0.4819 0.0799 54.14);
+  --fx-brew: oklch(0.4115 0.0719 53.08);
+}
+/* 성수역 가게의 동작. 그림의 바닥, 글자와 터치 위치는 고정한다. */
+@media (prefers-reduced-motion: no-preference) {
+  .fx:is(.is-warm,.is-on) { --activity: .84; }
+  .fx.is-on { --activity: 1; }
+  .fx:is(.is-warm,.is-on) .fx-steam { stroke-width: 2.25; stroke-linecap: round; }
+  .fx.fx-latte:is(.is-warm,.is-on) .fx-steam,
+  .fx.fx-cafe:not([data-shop]):is(.is-warm,.is-on) .fx-steam {
+    animation: shop-curl var(--fx-d,2s) ease-in-out var(--fx-p,0s) infinite;
+  }
+  .fx.fx-slice:is(.is-warm,.is-on) .fx-flame,
+  .fx.fx-dessert:not([data-shop]):is(.is-warm,.is-on) .fx-flame {
+    transform-origin: 50% 100%;
+    animation: shop-candle var(--fx-d,1.3s) ease-in-out var(--fx-p,0s) infinite;
+  }
+  .fx.fx-gift:is(.is-warm,.is-on) .fx-bow {
+    transform-box: fill-box; transform-origin: 50% 93%;
+    animation: shop-ribbon 2.95s cubic-bezier(.33,0,.25,1) -.17s infinite;
+  }
+
+  .fx.fx-moka:is(.is-warm,.is-on) .fx-steam {
+    animation: shop-puff var(--fx-d,2s) ease-out var(--fx-p,0s) infinite;
+  }
+  .fx.fx-macaron:is(.is-warm,.is-on) .fx-bob {
+    transform-origin: 50% 100%;
+    animation: shop-macaron 2.65s ease-in-out -.46s infinite;
+  }
+  .fx.fx-food:is(.is-warm,.is-on) .fx-flame {
+    transform-origin: 50% 100%;
+    animation: shop-grill var(--fx-d,1.3s) ease-in-out var(--fx-p,0s) infinite;
+  }
+  .fx.fx-food:is(.is-warm,.is-on) .fx-coal {
+    animation: shop-coal var(--fx-d,1.9s) ease-in-out var(--fx-p,0s) infinite;
+  }
+  .fx.fx-teddy:is(.is-warm,.is-on) .fx-sway {
+    transform-box: view-box; transform-origin: 24px 34px;
+    animation: shop-teddy 2.2s ease-in-out -.55s infinite;
+  }
+  .fx.fx-drip:is(.is-warm,.is-on) .fx-drop {
+    transform-origin: 50% 0%;
+    animation: shop-brew 1.92s linear -.52s infinite;
+  }
+  .fx.fx-drip:is(.is-warm,.is-on) .fx-steam { opacity: .4; animation: none; }
+  .fx.fx-drip.is-warm .fx-steam:not(.fx-keep) { opacity: 0; }
+  .fx.fx-goods:not([data-shop]):is(.is-warm,.is-on) .fx-lamp {
+    animation: shop-lamp 2.65s ease-in-out infinite;
+  }
+}
+@keyframes shop-curl {
+  0% { opacity: 0; transform: translate(-1px,3.5px) scaleY(.62); }
+  28% { opacity: .87; transform: translate(1.4px,1px) scaleY(.93) skewX(-7deg); }
+  58% { opacity: .8; transform: translate(-.5px,-1.4px) scaleY(1.03) skewX(8deg); }
+  92%,100% { opacity: 0; transform: translate(1.5px,-4px) scaleY(.78); }
+}
+@keyframes shop-candle {
+  0%,100% { transform: scale(.95,var(--activity)) skewX(3deg); }
+  22% { transform: scale(.87,1.08) skewX(-9deg); }
+  42% { transform: scale(1.04,.72) skewX(-2deg); }
+  58% { transform: scale(.87,.93) skewX(11deg); }
+  81% { transform: scale(.98,.82) skewX(-3deg); }
+}
+@keyframes shop-ribbon {
+  0%,24%,100% { transform: rotate(0) scale(1); }
+  49% { transform: rotate(-12deg) scale(1.06,.92); }
+  58% { transform: rotate(11deg) scale(1.08,1.35); }
+  68% { transform: rotate(-6deg) scale(1.04,1.1); }
+  76% { transform: rotate(2deg); }
+  86% { transform: rotate(0); }
+}
+@keyframes shop-puff {
+  0% { opacity: 0; transform: translate(1px,2px) scale(.5); }
+  15% { opacity: .87; transform: translate(-.8px,1px) scale(.88) rotate(-18deg); }
+  34% { opacity: .75; transform: translate(-3px,.1px) scale(.95) rotate(-28deg); }
+  62%,100% { opacity: 0; transform: translate(-6px,-1px) scale(1.15,.8) rotate(-36deg); }
+}
+@keyframes shop-macaron {
+  0%,18%,88%,100% { transform: translateY(0) scale(1); }
+  46% { transform: scale(1.035,.9); }
+  58% { transform: translateY(-5px) rotate(11deg) scale(.98,1.05); }
+  69% { transform: translateY(.1px) rotate(-1deg) scale(1.03,.94); }
+  75% { transform: translateY(-.8px); }
+}
+@keyframes shop-grill {
+  0%,100% { transform: scale(.99,.88) skewX(-5deg); opacity: .96; }
+  15% { transform: scale(.93,1.04) skewX(7deg); opacity: 1; }
+  32% { transform: scale(1.08,.81) skewX(-4deg); opacity: .82; }
+  49% { transform: scale(.9,.93) skewX(-10deg); opacity: 1; }
+  61% { transform: scale(1,.92) skewX(7deg); }
+  79% { transform: scale(.87,1.04) skewX(4deg); }
+  91% { transform: scale(1.05,.77) skewX(2deg); opacity: .9; }
+}
+@keyframes shop-coal {
+  0%,100% { opacity: .54; }
+  48% { opacity: 1; }
+}
+@keyframes shop-teddy {
+  0%,100% { transform: rotate(-7deg) translateY(0); }
+  43% { transform: rotate(10deg) translateY(-1.3px); }
+  70% { transform: rotate(-3deg); }
+  79% { transform: rotate(1deg); }
+}
+@keyframes shop-brew {
+  0%,12% { opacity: 0; transform: translateY(0) scale(.4); }
+  28% { opacity: 1; transform: translateY(0) scale(1.08,.87); }
+  44% { opacity: 1; transform: translateY(.6px) scale(1.18,1.07); }
+  52% { opacity: 1; transform: translateY(2.2px) scale(.85,1.27); }
+  60% { opacity: .98; transform: translateY(5.5px) scale(1.11,.73); }
+  67%,100% { opacity: 0; transform: translateY(6.9px) scale(1.65,.25); }
+}
+@keyframes shop-lamp {
+  0%,100% { opacity: .18; transform: scaleX(.88); }
+  55% { opacity: .47; transform: scaleX(1.13); }
+}
+
+/* 신청 수에 따른 움직임의 크기. 표시 크기와 동작을 따로 두어 지도가 움직이지 않는다. */
+.rows { --row-pic: 36px; }
+@media (min-width:600px) { .rows { --row-pic: 46px; } }
+@media (max-width:355px) { .rows { --row-pic: 31px; } }
+.app .pin-shop:not(.is-dot):not(.is-tiny):not(.is-pin) { height: 36px; padding-left: 1px; gap: 6px; }
+.app .pin-shop:not(.is-dot):not(.is-tiny) .pin-glyph { width: 34px; height: 34px; }
+.app .pin-shop:not(.is-dot) .pin-glyph .fx { width: 100%; height: 100%; }
+.app .pin-shop.is-dot .pin-glyph .fx { width: 21px; height: 21px; }
+.app .pin-shop.is-out .pin-glyph .fx { opacity: .82; }
+.app .pin-shop .pin-glyph .fx .fx-steam { stroke: currentColor; }
+.app .fx-mark, .app .fx-mark .fx { height: 36px; width: 36px; }
+.app .pin-shop:not(.is-dot):not(.is-tiny):not(.is-pin)::before { inset: -5px -2px; }
+@media (min-width:1700px) and (min-height:880px) {
+  .app .pin-shop:not(.is-dot):not(.is-tiny):not(.is-pin) { height: 52px; padding-left: 2px; gap: 9px; }
+  .app .pin-shop:not(.is-dot):not(.is-tiny) .pin-glyph { width: 48px; height: 48px; }
+}
+@media (max-width:599px) {
+  .app .pin-shop:not(.is-dot):not(.is-tiny):not(.is-pin) { height: 32px; }
+  .app .pin-shop:not(.is-dot):not(.is-tiny) .pin-glyph,
+  .app .pin-shop.is-pin:not(.is-dot) { width: 30px; height: 30px; }
+  .app .pin-shop:not(.is-dot):not(.is-tiny):not(.is-pin)::before { inset: -7px -2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .fx[data-demand="rising"] { --activity: .59; }
+  .app .fx[data-demand="near"] { --activity: .88; }
+  .app .fx[data-demand="full"] { --activity: 1; }
+  .app .fx[data-demand="rising"] :is(.fx-steam,.fx-flame,.fx-bob,.fx-sway,.fx-drop,.fx-bow) { animation-duration: 3.2s; }
+  .app .fx[data-demand="rising"] :is(.fx-flame,.fx-steam) { scale: .82 .65; }
+  .app .fx[data-demand="near"] :is(.fx-flame,.fx-steam) { scale: .92 .89; }
+  .app .fx[data-demand="full"] .fx-flame { scale: 1.12 1.05; }
+  .app .fx:is([data-demand="near"],[data-demand="full"]) .fx-steam { stroke-width: 2.8; }
+  .app .fx[data-demand="full"] .fx-bow { animation-duration: 1.97s; }
+  .app .fx[data-demand="full"] .fx-bob { animation-duration: 2.08s; }
+  .app .fx[data-demand="full"] .fx-sway { animation-duration: 2.28s; }
+  .app .fx[data-demand="full"] .fx-drop { animation-duration: 1.40s; }
+  .app .fx[data-demand="full"] .fx-flame.c-core { animation-duration: .84s; }
+  .app .fx[data-demand="full"] .fx-coal { animation-duration: 1s; }
+  .app .pin-shop.is-dim .fx * { animation-play-state: paused; }
+}
+/* 그림의 실루엣을 유지하고 배경색에 맞게 세부 묘사를 조정한다. */
+.fx .c-honey { fill:var(--fx-honey); }
+.fx .c-cocoa { fill:var(--fx-cocoa); }
+.fx .c-rose { fill:var(--fx-rose); }
+.fx .c-raspberry { fill:var(--fx-raspberry); }
+.fx .c-fat { fill:var(--fx-fat); }
+.fx .c-steak { fill:var(--fx-steak); }
+.fx .c-crust { fill:var(--fx-crust); }
+.fx .c-sponge { fill:var(--fx-sponge); }
+.fx .c-icing { fill:var(--fx-icing); }
+.fx .c-jam { fill:var(--fx-jam); }
+.fx .c-leaf { fill:var(--fx-leaf); }
+.fx .fx-ink.fx-char { stroke:var(--fx-char); stroke-width:2.1; }
+.fx .fx-ink.fx-smile { stroke:var(--fx-cocoa);stroke-width:1.4; }
+.fx:is(.fx-food,.fx-macaron,.fx-slice,.fx-teddy) .fx-ink:not(.fx-smile,.fx-char) { stroke-width:1.75; }
+.fx.fx-food .fx-flame.c-fire { fill:var(--fx-flare); }
+.fx.fx-food .fx-flame.c-core { fill:var(--fx-heart); }
+.fx.fx-food .heat-side { fill:var(--fx-amber); }
+.fx.fx-food .fx-cinder { opacity:0; transform-box:fill-box; transform-origin:center; }
+.fx.fx-food .fx-glow { fill:var(--fx-glow); }
+.fx.fx-food .fx-flame { transform-box:fill-box; transform-origin:50% 100%; }
+.fx.fx-food .fx-steak { translate:0 2.1px; transform-box:fill-box; transform-origin:50% 100%; }
+.fx.fx-gift .fx-bow { transform-box:fill-box; transform-origin:50% 100%; scale:1.24; }
+.fx .fx-eyes,.fx .fx-strawberry,.fx .fx-shell,.fx .fx-love { transform-box:fill-box;transform-origin:center; }
+.fx .fx-love { scale:1.22; }
+.fx .fx-strawberry { transform-origin:50% 90%; }
+.fx.fx-gift .fx-spark,.fx.fx-macaron .fx-spark { fill:var(--fx-sun); }
+.fx.fx-latte .fx-steam { stroke:var(--fx-steamlatte); }
+.fx.fx-moka .fx-steam { stroke:var(--fx-steammoka); }
+.fx.fx-drip .fx-drop { fill:var(--fx-brew); }
+.fx:is(.fx-teddy,.fx-slice,.fx-food,.fx-macaron).is-off { filter:saturate(.72); }
+@media (prefers-reduced-motion: no-preference) {
+  .fx:is(.is-warm,.is-on) .fx-eyes { animation: shop-blink 2.4s ease-in-out -.4s infinite; }
+  .fx:is(.is-warm,.is-on) .fx-strawberry { animation: shop-berry 1.75s ease-in-out -.31s infinite; }
+  .fx:is(.is-warm,.is-on) .fx-shell { animation: shop-cream 1.75s ease-in-out -.53s infinite; }
+  .fx:is(.is-warm,.is-on) .fx-love { animation: shop-latte-art 1.9s ease-in-out infinite; }
+  .app .fx.fx-food:is(.is-warm,.is-on) .fx-flame { animation-duration:calc(var(--fx-d,1s) * .64); animation-timing-function:ease-in-out; }
+  .app .fx.fx-food[data-demand="rising"] .fx-flame { scale: .99 1.02; animation-duration:var(--fx-d,1s); }
+  .app .fx.fx-food[data-demand="near"] .fx-flame { scale: 1.02 1.07; }
+  .app .fx.fx-food[data-demand="full"] .fx-flame { scale: 1.07 1.12; animation-duration:calc(var(--fx-d,1.3s) * .5); }
+  .app .fx.fx-food:is(.is-warm,.is-on) .fx-cinder { animation:shop-cinder var(--fx-d,1.5s) ease-out var(--fx-p,-.6s) infinite; }
+  .app .fx.fx-food:is(.is-warm,.is-on) .fx-coal { animation:shop-coal .8s ease-in-out infinite; }
+  .app .fx.fx-food[data-demand="full"] .fx-steak { animation:shop-sear 2.45s ease-in-out infinite; }
+  .app .fx:is(.is-warm,.is-on) .fx-spark.fx-keep { animation:shop-glint 1.49s ease-in-out var(--fx-p,0s) infinite; }
+  .app .fx:is(.is-warm,.is-on) .fx-bow { animation-duration:1.73s; }
+  .app .fx:is(.is-warm,.is-on) .fx-bob { animation-duration:1.75s; }
+  .app .fx:is(.is-warm,.is-on) .fx-sway { animation-duration:1.97s; }
+  .app .fx.fx-drip:is(.is-warm,.is-on) .fx-drop { animation-duration:1.23s; }
+  .app .fx.fx-drip:is(.is-warm,.is-on) .fx-steam.fx-keep { animation:shop-curl 1.9s ease-in-out -.38s infinite; }
+  .app .fx.fx-moka:is(.is-warm,.is-on) .fx-steam { stroke-width:3.2; scale:1.16 1.15;animation-duration:1.5s; }
+  .app .fx.fx-latte:is(.is-warm,.is-on) .fx-steam { stroke-width:3.1; scale:1.17 1.12;animation-duration:1.6s; }
+  .app .fx:is(.is-warm,.is-on) .fx-steam + .fx-steam { animation-delay:-.87s; }
+}
+@keyframes shop-blink { 0%,33%,41%,100%{ transform:scaleY(1) } 37%{ transform:scaleY(.08) } }
+@keyframes shop-berry { 0%,100%{ transform:rotate(-8deg) } 40%{ transform:translateY(-2px) rotate(9deg) } 72%{ transform:translateY(0) rotate(-4deg) } }
+@keyframes shop-cream { 0%,35%,74%,100%{ transform:translateY(0) } 57%{ transform:translateY(-1.1px) } }
+@keyframes shop-latte-art { 0%,100%{ transform:scale(.78) } 50%{ transform:scale(1.18) } }
+@keyframes shop-sear { 0%,14%,33%,100%{ transform:translateY(0) } 22%{ transform:translateY(-1.8px) rotate(-4deg) } }
+@keyframes shop-cinder { 0%,100%{ opacity:0;transform:translate(1px,3px) scale(.5) } 38%{ opacity:1;transform:translate(0,-3px) scale(1.16) } 86%{ opacity:0;transform:translate(2px,-10px) scale(.6) } }
+@keyframes shop-glint { 0%,100%{ opacity:.04;transform:rotate(-12deg) scale(.35) } 47%{ opacity:1;transform:rotate(15deg) scale(1.31) } }
