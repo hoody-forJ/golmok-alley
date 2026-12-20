@@ -1,0 +1,689 @@
+/* 성수 실제 지도 모드(data-mode="real") & 상단 모드 전환 토글 스타일 */
+
+/* 상단 헤더 모드 전환 세그먼트 토글 */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--r-full);
+  background: var(--quiet);
+  border: 1px solid var(--hair);
+  gap: 2px;
+  margin-left: 8px;
+  flex: none;
+}
+.mode-opt {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  min-height: 28px;
+  border-radius: var(--r-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.mode-opt:hover { color: var(--text); }
+.mode-opt.is-on {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* 실제 성수 모드일 때 기존 시연 UI 요소 숨김 (DOM 유지 → 전환 시 즉시 복원) */
+.app[data-mode="real"] .panel > .timeline,
+.app[data-mode="real"] .panel > .panel-scroll,
+.app[data-mode="real"] .panel > .bar,
+.app[data-mode="real"] .stage > .card,
+.app[data-mode="real"] .stage-over > .caption,
+.app[data-mode="real"] .top-tools > .top-path,
+.app[data-mode="real"] .top-tools > .seg,
+.app[data-mode="real"] .top-tools > .top-restart {
+  display: none !important;
+}
+
+.app[data-mode="real"] .real-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 지도 상단 실제 매장 안내 알약 */
+.real-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow);
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  margin: 0;
+  pointer-events: auto;
+}
+.real-caption[hidden] { display: none; }
+.real-cap-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16A34A;
+  flex: none;
+}
+
+/* 실제 성수 패널 본문 */
+.real-panel[hidden] { display: none; }
+.real-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+
+.real-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--lamp-tint);
+  color: #5C3A0B;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.real-notice strong { color: #3E2504; }
+
+.real-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.real-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.real-chip {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.real-chip:hover { border-color: var(--ink); }
+.real-chip.is-on {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--ink);
+}
+.real-chip-sm { padding: 0 9px; font-weight: 500; }
+.real-chip-night.is-on {
+  background: #1B1E24;
+  color: var(--lamp);
+  border-color: #1B1E24;
+}
+
+.real-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.real-search-in {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 64px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+}
+.real-search-in:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.real-search-in::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.real-search-clear {
+  position: absolute;
+  right: 8px;
+  border: 0;
+  background: var(--quiet);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.real-search-clear[hidden] { display: none; }
+
+.real-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.real-toggle {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.real-toggle.is-on {
+  background: #FCF0DC;
+  color: #8A5510;
+  border-color: rgba(242, 163, 58, 0.7);
+}
+
+/* 공통 버튼 */
+.real-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.real-btn[hidden] { display: none; }
+.real-btn:hover { background: var(--quiet); }
+.real-btn-amber {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--ink);
+  font-weight: 700;
+}
+.real-btn-amber:hover { background: #F5B257; border-color: #F5B257; }
+.real-btn.is-wished {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+.real-btn.is-in-course {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+/* 도보 시뮬레이션 HUD */
+.real-sim {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #1B1E24;
+  color: #F3F2EE;
+  border: 1px solid rgba(242, 163, 58, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.real-sim[hidden] { display: none; }
+.real-sim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.real-sim-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lamp);
+}
+.real-sim-main {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.real-sim-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #A7A9AE;
+}
+.real-sim-track {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.real-sim-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--lamp);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.real-sim-ctls { display: flex; gap: 8px; }
+.real-sim .real-btn:not(.real-btn-amber) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #F3F2EE;
+}
+
+/* 나만의 성수 야간 코스 빌더 */
+.real-course {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.real-sec-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.real-course-meta {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.real-course-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.real-course-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.real-c-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 5px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  border: 1px solid var(--hair-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.real-c-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lamp);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.real-c-del {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* 선택한 실제 매장 상세 카드 */
+.real-detail {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.real-detail[hidden] { display: none; }
+.real-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.real-detail-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.real-detail-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  word-break: keep-all;
+}
+.real-cat-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--r-full);
+  background: var(--quiet);
+  color: var(--text);
+}
+.real-local-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--r-full);
+  background: #ECFDF5;
+  color: #065F46;
+}
+.real-chain-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: var(--r-full);
+  background: var(--quiet);
+  color: var(--text-2);
+}
+.real-detail-close {
+  border: 0;
+  background: var(--quiet);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex: none;
+}
+.real-detail-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.real-route-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.real-route-txt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.real-steps-fold {
+  border-top: 1px dashed var(--hair);
+  padding-top: 8px;
+}
+.real-steps-sum {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.real-detail-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.real-ext-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.real-ext-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0F4C81;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.real-ext-link:hover { background: #DBEAFE; }
+.real-wish-foot {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+/* 매장 목록 */
+.real-count {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.real-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.real-empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+.real-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--hair);
+  background: var(--surface);
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+.real-item.is-sel {
+  border-color: var(--ink);
+  background: #FAF9F6;
+}
+.real-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.real-item-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--quiet);
+  color: var(--text);
+}
+.real-item-ico.is-cat-cafe { background: #FEF3C7; color: #92400E; }
+.real-item-ico.is-cat-dessert { background: #FCE7F3; color: #9D174D; }
+.real-item-ico.is-cat-bar { background: #EDE9FE; color: #5B21B6; }
+.real-item-ico.is-cat-goods { background: #D1FAE5; color: #065F46; }
+.real-item-ico.is-cat-food { background: #FFEDD5; color: #9A3412; }
+.real-ico { width: 17px; height: 17px; }
+.real-item-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.real-item-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.real-mini-chain {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--quiet);
+  color: var(--text-2);
+  flex: none;
+}
+.real-item-sub {
+  font-size: 11.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.real-item-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.real-mini-btn {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--hair-2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.real-mini-btn.is-wished {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #DC2626;
+}
+.real-mini-btn.is-in-course {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--ink);
+}
+
+/* 지도 위 실제 매장 핀 */
+.pin-real {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px 0 6px;
+  border-radius: var(--r-full);
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pin-real-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #F3F4F6;
+  color: var(--ink);
+  flex: none;
+}
+.pin-real.is-cat-cafe .pin-real-ico { background: #FEF3C7; color: #92400E; }
+.pin-real.is-cat-dessert .pin-real-ico { background: #FCE7F3; color: #9D174D; }
+.pin-real.is-cat-bar .pin-real-ico { background: #EDE9FE; color: #5B21B6; }
+.pin-real.is-cat-goods .pin-real-ico { background: #D1FAE5; color: #065F46; }
+.pin-real.is-cat-food .pin-real-ico { background: #FFEDD5; color: #9A3412; }
+.real-pin-svg { width: 12px; height: 12px; }
+.pin-real-name {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pin-real.is-sel {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--lamp);
+  z-index: 20;
+}
+.pin-real.is-course {
+  background: #FCF0DC;
+  border-color: var(--lamp);
+  color: var(--ink);
+}
+.pin-real.is-wish {
+  border-color: #F87171;
+}
+.pin-real.is-dot {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  justify-content: center;
+}
+.pin-real.is-dot .pin-real-name,
+.pin-real.is-dot .pin-post,
+.pin-real.is-dot .pin-foot { display: none; }
+
+@media (max-width: 599.98px) {
+  .mode-switch { margin-left: 4px; }
+  .mode-opt { padding: 4px 8px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-opt, .real-chip, .real-toggle, .real-btn, .real-item { transition: none; }
+}

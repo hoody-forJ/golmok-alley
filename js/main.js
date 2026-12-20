@@ -817,12 +817,18 @@
       A.present.mount({ act, judged: () => !!state.result, openQr() { bigQr = true; render(); }, closeQr() { bigQr = false; } });
     }
     ctl = mountMap(ui.sceneHost);
+    if (A.realMode && typeof A.realMode.mount === 'function') {
+      A.realMode.mount({ root, ui, ctl, syncDemo: () => syncMap(), inset: () => A.ui.inset() });
+    }
     // 화면, 알약, 아래 판의 크기가 바뀌면 지도를 가려지지 않은 자리에 다시 맞춘다
     if (typeof ResizeObserver === 'function') {
       let raf = 0;
       const ro = new ResizeObserver(() => {
         window.cancelAnimationFrame(raf);
-        raf = window.requestAnimationFrame(() => { if (state) syncMap(); });
+        raf = window.requestAnimationFrame(() => {
+          if (A.realMode && A.realMode.isActive && A.realMode.isActive()) A.realMode.resize();
+          else if (state) syncMap();
+        });
       });
       [ui.stage, ui.overlay, ui.panel].forEach((el) => { if (el) ro.observe(el); });
     }

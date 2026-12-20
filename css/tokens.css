@@ -2,7 +2,7 @@
 /* 화면에 쓰는 글자만 담은 글꼴(Pretendard, SIL OFL 1.1: fonts/OFL.txt). tools/build_font.py로 만든다. */
 @font-face {
   font-family: "Alley Sans";
-  src: url("../fonts/alley-sans.woff?v=1220nav1") format("woff");
+  src: url("../fonts/alley-sans.woff?v=1221real1") format("woff");
   font-weight: 400 700;
   font-display: swap;
 }

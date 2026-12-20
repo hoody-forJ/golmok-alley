@@ -44,15 +44,16 @@
     let spotsKey = '';
     let spots = {};
     let search = null;        // A.search에 맞는 가게 id (null이면 아무것도 바꾸지 않는다)
+    let realCb = null;
     const pins = new Map();
     const map = A.map.mount(host, {
-      center(x, y) { on.onCenter(x, y); },
+      center(x, y) { if (realCb && realCb.center) realCb.center(x, y); else on.onCenter(x, y); },
       // up: 지도가 저절로 작아지는 동안에는 단위의 위쪽으로 맞춘다(js/map.js follow)
-      radius(m, up) { on.onRadius(m, up); },
-      radiusEnd() { if (state) frame('edit', 320); },
+      radius(m, up) { if (realCb && realCb.radius) realCb.radius(m, up); else on.onRadius(m, up); },
+      radiusEnd() { if (realCb && realCb.radiusEnd) realCb.radiusEnd(); else if (state) frame('edit', 320); },
       // 이름표와 배지의 자리가 정해질 때마다 광고 칩을 다시 잰다(자리가 늦게 정해져도 칩이 배지와 겹치지 않게)
-      laid() { if (state) chips(); },
-      moved() { if (!touched) { touched = true; on.onStray(); } }
+      laid() { if (!realCb && state) chips(); },
+      moved() { if (realCb && realCb.moved) realCb.moved(); else if (!touched) { touched = true; on.onStray(); } }
     });
     host.tabIndex = 0;
     host.setAttribute('role', 'group');
@@ -277,6 +278,7 @@
     function sync(s, v) {
       state = s;
       view = v;
+      if (realCb) return;
       search = found();
       map.reduce(!!v.reduced);
       map.light(s.phase);
@@ -356,9 +358,23 @@
 
     return {
       sync, playJudge,
+      rawMap: map,
+      setReal(cb) {
+        realCb = cb || null;
+        keep([]);
+        if (!realCb) {
+          fitted = null;
+          touched = false;
+        }
+      },
       stop() { playing = null; },
       zoom(k) { touched = true; map.zoom(k); },
-      recenter() { if (!state || !fitted) return; touched = false; frame(fitted.kind, 320); }
+      recenter() {
+        if (realCb && realCb.recenter) { realCb.recenter(); return; }
+        if (!state || !fitted) return;
+        touched = false;
+        frame(fitted.kind, 320);
+      }
     };
   }
 

@@ -1077,9 +1077,11 @@
     together.appendChild(h('span', { class: 'top-together-short', text: H.short }));
     const owner = path(H.shop, () => act.owner());
     const sources = h('button', { type: 'button', class: 'top-btn top-sources', 'aria-label': H.sources, on: { click: () => act.sources() } }, icon('doc'), h('span', { class: 'top-btn-text', 'aria-hidden': 'true', text: H.sources }));
+    const modeSwitch = A.realMode && typeof A.realMode.toggleButton === 'function' ? A.realMode.toggleButton() : null;
     const tourBtn = A.tour && typeof A.tour.button === 'function' ? A.tour.button() : null;
     const header = h('header', { class: 'top' },
       h('p', { class: 'brand' }, logo, h('span', { class: 'brand-name', text: A.brand ? A.brand.name : '' })),
+      modeSwitch,
       h('div', { class: 'top-tools' }, tourBtn, audienceButton(H), together, owner, role.el, restart, sources));
 
     // 그림 자리와 그 위의 알약 하나. 그림은 알약 아래부터 가게를 그린다(setInset)
