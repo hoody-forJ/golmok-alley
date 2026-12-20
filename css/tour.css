@@ -1,0 +1,246 @@
+/* 첫 실행 게임 스타일 인터랙티브 튜토리얼 모달 (<dialog closedby="any">) */
+
+.tour-dialog {
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: #1B1E24;
+  color: #F3F2EE;
+  width: min(440px, calc(100vw - 28px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100 * var(--dvh, 1vh) - 32px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  overflow: auto;
+}
+
+.tour-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.tour-dialog::backdrop {
+  background: rgba(11, 13, 18, 0.72);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tour-dialog[open] {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tour-dialog[open] {
+    animation: tour-pop 220ms cubic-bezier(.23, 1, .32, 1) both;
+  }
+  .tour-glow {
+    animation: tour-glow-breathe 2.6s ease-in-out infinite alternate;
+  }
+  .tour-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tour-beacon 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes tour-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tour-glow-breathe {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+
+@keyframes tour-beacon {
+  0%, 100% { transform: scale(0.92); opacity: 0.75; }
+  50% { transform: scale(1.18); opacity: 0.35; }
+}
+
+.tour-card {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--lamp);
+  background: rgba(242, 163, 58, 0.14);
+  border: 1px solid rgba(242, 163, 58, 0.35);
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+}
+
+.tour-counter {
+  margin-left: auto;
+  font-size: 12px;
+  color: #A7A9AE;
+}
+
+.tour-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #F3F2EE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 140ms ease;
+}
+.tour-close:hover { background: rgba(255, 255, 255, 0.14); }
+.tour-close:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+
+.tour-art {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tour-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tour-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  word-break: keep-all;
+}
+
+.tour-body {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.55;
+  color: #D2D4D9;
+  word-break: keep-all;
+}
+
+.tour-tips {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tour-tips li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #E7E7EB;
+  word-break: keep-all;
+}
+
+.tour-tips li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+
+.tour-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.tour-dot.is-on {
+  width: 24px;
+  background: var(--lamp);
+}
+.tour-dot:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.tour-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tour-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.tour-btn[hidden] { display: none; }
+.tour-btn:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+
+.tour-btn-ghost {
+  background: transparent;
+  color: #A7A9AE;
+  padding: 0 8px;
+}
+.tour-btn-ghost:hover { color: #FFFFFF; }
+
+.tour-btn-soft {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #F3F2EE;
+}
+.tour-btn-soft:hover { background: rgba(255, 255, 255, 0.15); }
+
+.tour-btn-main {
+  background: var(--lamp);
+  color: #1D1D1F;
+  font-weight: 700;
+  padding: 0 20px;
+}
+.tour-btn-main:hover { background: #F5B257; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-close, .tour-dot, .tour-btn { transition: none; }
+}

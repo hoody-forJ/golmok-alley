@@ -848,6 +848,9 @@
     });
     render();
     save();
+    if (A.tour && typeof A.tour.maybeAutoOpen === 'function') {
+      A.tour.maybeAutoOpen({ present: !!(A.present && A.present.on(window.location.search)), guestRoom: !!guestRoom });
+    }
   }
   function readReview(raw) {
     if (!raw || typeof raw !== 'object' || !Number.isSafeInteger(raw.ev) || typeof raw.id !== 'string') return null;

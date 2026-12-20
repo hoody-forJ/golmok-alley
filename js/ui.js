@@ -796,11 +796,13 @@
     const why = fold('', [ht('p', { class: 'fine' }, r.rule), off,
       h('section', { class: 'why-rounds', 'aria-labelledby': whyId }, h('h2', { class: 'h3', id: whyId, text: r.why }), rounds)], 'why-fold');
     const whyText = why.querySelector('summary > span');
-    const el = h('div', { class: 'screen screen-result' }, eyebrow, title, effect, body, moreRow, calm, trip, review, status.el, openList,
+    const navW = A.navUi && typeof A.navUi.resultWidgets === 'function' ? A.navUi.resultWidgets(act) : null;
+    const el = h('div', { class: 'screen screen-result' }, eyebrow, title, effect, body, moreRow, calm, trip, review, status.el, navW ? navW.walkEl : null, openList, navW ? navW.courseEl : null,
       h('div', { class: 'folds' }, why, fold(r.noticeTitle, notice)));
     let key = '';
     return {
       el, title,
+      destroy() { if (navW) navW.clear(); },
       update(st, view) {
         const j = st.result || L().judge(st);
         flag(el, 'is-lit', j.lit);
@@ -869,6 +871,7 @@
         const nt = L().notice(st, st.role, view.visitor);
         put(nTitle, nt.title);
         put(nBody, nt.body);
+        if (navW) navW.update(st, view, j);
         const k = JSON.stringify(j) + st.role;
         if (k === key) return;
         key = k;
@@ -1074,9 +1077,10 @@
     together.appendChild(h('span', { class: 'top-together-short', text: H.short }));
     const owner = path(H.shop, () => act.owner());
     const sources = h('button', { type: 'button', class: 'top-btn top-sources', 'aria-label': H.sources, on: { click: () => act.sources() } }, icon('doc'), h('span', { class: 'top-btn-text', 'aria-hidden': 'true', text: H.sources }));
+    const tourBtn = A.tour && typeof A.tour.button === 'function' ? A.tour.button() : null;
     const header = h('header', { class: 'top' },
       h('p', { class: 'brand' }, logo, h('span', { class: 'brand-name', text: A.brand ? A.brand.name : '' })),
-      h('div', { class: 'top-tools' }, audienceButton(H), together, owner, role.el, restart, sources));
+      h('div', { class: 'top-tools' }, tourBtn, audienceButton(H), together, owner, role.el, restart, sources));
 
     // 그림 자리와 그 위의 알약 하나. 그림은 알약 아래부터 가게를 그린다(setInset)
     const sceneHost = h('div', { class: 'scene-host' });

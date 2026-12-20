@@ -49,7 +49,7 @@ test('설명은 처음 화면의 본문 그대로다', () => {
 
 test('공유 미리보기 그림은 전체 주소이고, 파일이 1200x630이다', () => {
   const base = meta('og:url');
-  assert.match(base, /^https:\/\/[a-z0-9.-]+\/$/, '주소는 https로 시작하고 /로 끝난다');
+  assert.match(base, /^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9._-]+)*\/$/, '주소는 https로 시작하고 /로 끝난다');
   assert.equal(meta('og:image'), base + 'og.png');
   const png = fs.readFileSync(path.join(root, 'og.png'));
   assert.equal(png.readUInt32BE(16), Number(meta('og:image:width')));

@@ -468,7 +468,7 @@
         flatLayer(c, now, 1, true);
         mark('map:flat');
       }
-      if (route && A.way && A.way.paint) A.way.paint(ctx, toPx, dpr, route, !!sky.night);
+      if ((route || (A.way && A.way.hasOverlay && A.way.hasOverlay())) && A.way && A.way.paint) A.way.paint(ctx, toPx, dpr, route, !!sky.night);
       place();
       words(ctx);
       over();
@@ -1031,8 +1031,12 @@
         return true;
       },
       ring(r) { ring = r; ask(); },
-      // 가게까지의 선 { x0, y0, x1, y1, label, kind } 또는 null (js/way.js가 그린다)
-      way(r) { if (JSON.stringify(r) !== JSON.stringify(route)) { route = r; ask(); } },
+      // 가게까지의 선 { x0, y0, x1, y1, points, label, kind } 또는 null (js/way.js가 그린다)
+      way(r) {
+        const same = r === route || (r && route && r.key && route.key && r.key === route.key) || JSON.stringify(r) === JSON.stringify(route);
+        if (!same) { route = r; ask(); }
+      },
+      poke() { ask(); },
       // 문 연 가게 자리 [{x, y}]. 3D에서는 가게마다 문 앞의 불이 80ms씩 차례로 켜진다
       glow(list) {
         if (JSON.stringify(list) === JSON.stringify(glow)) return;

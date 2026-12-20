@@ -1,0 +1,343 @@
+/* 성수동 실제 도로 네비게이션 · 도보 시뮬레이션 · 야간 점등 코스 스타일 */
+
+/* 가게 카드 안쪽: 기존 한 줄 구조 + 상세 골목길 펼침 */
+.way-card { flex-direction: column; align-items: stretch; gap: 0; }
+.way-card-head { display: flex; align-items: center; gap: var(--s-2); min-height: 40px; }
+.way-card-head > .way-arrow { width: 18px; height: 18px; flex: none; }
+
+.way-steps-fold { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--hair); }
+.way-steps-fold[hidden] { display: none; }
+.way-steps-sum {
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  user-select: none;
+}
+.way-steps-sum::-webkit-details-marker { display: none; }
+.way-steps-sum::after {
+  content: "▾";
+  font-size: 11px;
+  transition: transform var(--t-fast) var(--ease);
+}
+.way-steps-fold[open] > .way-steps-sum::after { transform: rotate(180deg); }
+.way-steps-list {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.way-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-12);
+  line-height: 1.4;
+  color: var(--text);
+}
+.way-step-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-2);
+}
+.way-step-item.is-arrive .way-step-ico { color: var(--lamp-ink); }
+.app[data-phase="result"] .way-step-item.is-arrive .way-step-ico { color: var(--lamp); }
+
+/* 20:30 도보 시뮬레이션 HUD 카드 */
+.nav-sim {
+  margin: var(--s-3) 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(242, 163, 58, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.nav-sim[hidden] { display: none; }
+.nav-sim-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+  font-weight: var(--w-head);
+  color: var(--lamp);
+  letter-spacing: -0.01em;
+}
+.nav-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 8px var(--lamp);
+}
+.nav-mode-tag {
+  font-size: 11px;
+  color: var(--text-2);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: var(--quiet);
+}
+.nav-hud-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.nav-hud-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(242, 163, 58, 0.16);
+  color: var(--lamp);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.nav-hud-ico .way-step-ico {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  color: inherit;
+}
+.nav-hud-copy { min-width: 0; flex: 1; }
+.nav-hud-main {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--w-head);
+  line-height: 1.3;
+  color: var(--text);
+  word-break: keep-all;
+}
+.nav-hud-sub {
+  margin: 3px 0 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.nav-prog {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.nav-prog-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--lamp);
+  border-radius: var(--r-full);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.nav-ctls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.nav-ctl {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--hair-2);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.nav-ctl:hover { background: var(--quiet); }
+.nav-ctl-primary {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--ink);
+  font-weight: var(--w-head);
+}
+.nav-ctl-primary:hover { background: #F5B257; border-color: #F5B257; }
+
+.nav-arrive-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-ctl);
+  background: rgba(242, 163, 58, 0.16);
+  color: var(--lamp);
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+  line-height: 1.45;
+}
+.nav-arrive-note[hidden] { display: none; }
+
+.nav-steps-fold {
+  border-top: 1px solid var(--hair);
+  padding-top: var(--s-2);
+}
+.nav-steps-sum {
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.nav-steps {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nav-step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.nav-step-row .way-step-ico { width: 15px; height: 15px; margin: 0; color: inherit; }
+.nav-step-row.is-active {
+  background: rgba(242, 163, 58, 0.16);
+  color: var(--text);
+  font-weight: var(--w-head);
+}
+.nav-step-row.is-active .way-step-ico { color: var(--lamp); }
+.nav-step-row.is-done { opacity: 0.55; text-decoration: line-through; }
+
+/* 20:30 야간 점등 코스 추천 카드 */
+.nav-course {
+  margin: var(--s-4) 0 var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hair-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.nav-course[hidden] { display: none; }
+.nav-course-title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--w-head);
+  color: var(--text);
+}
+.nav-course-meta {
+  margin: 3px 0 0;
+  font-size: var(--fs-12);
+  color: var(--lamp);
+}
+.nav-course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.nav-course-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--hair-2);
+  background: var(--quiet);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-12);
+  font-weight: var(--w-label);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.nav-course-btn:hover { border-color: var(--lamp); }
+.nav-course-btn.is-on {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--ink);
+  font-weight: var(--w-head);
+}
+.nav-course-walk {
+  border-color: rgba(242, 163, 58, 0.45);
+  color: var(--lamp);
+  background: rgba(242, 163, 58, 0.10);
+}
+.nav-course-walk:hover {
+  background: rgba(242, 163, 58, 0.20);
+}
+.nav-course-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nav-course-stop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.nav-course-stop.is-mine {
+  background: rgba(242, 163, 58, 0.12);
+}
+.nav-course-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lamp);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.nav-course-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.nav-course-name {
+  font-size: var(--fs-14);
+  font-weight: var(--w-label);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-course-pill {
+  font-size: 11px;
+  font-weight: var(--w-head);
+  color: var(--ink);
+  background: var(--lamp);
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+}
+.nav-course-leg {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .way-steps-sum::after, .nav-ctl, .nav-course-btn, .nav-step-row { transition: none; }
+}
